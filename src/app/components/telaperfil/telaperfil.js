@@ -1,11 +1,18 @@
 "use client";
 import { useState } from "react";
 import Modal from "../modal/modal";
+import { useRouter } from "next/navigation";
+import { useRef } from "react";
 export default function Telaperfil() {
    const [isModalOpen, setIsModalOpen] = useState(false);
    const [confirmModal, setConfirmModal] = useState(false);
-   
+   const [logoutModal, setLogoutModal] = useState(false);
+   const router = useRouter();
+   const [fotoPerfil, setFotoPerfil] = useState(null);
+   const fileInputRef = useRef(null);
   
+
+   
   
 const [lojista, setLojista] = useState({
   razaoSocial: "Pizza Pica",
@@ -46,9 +53,40 @@ const [lojista, setLojista] = useState({
 
       {/* Linha 4 */}
       <p><strong>Senha:</strong> {lojista.senha}</p>
-<div className="flex justify-start items-center">
-  <button className="bg-gray-200 p-4 rounded-md hover:bg-gray-300 transition">
-    <img src="/camera.svg" alt="Camera Icon" className="w-6 h-6" />
+<div className="flex justify-center items-center">
+  {/* Input escondido */}
+  <input
+    type="file"
+    accept="image/*"
+    ref={fileInputRef}
+    onChange={(e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const imageURL = URL.createObjectURL(file);
+        setFotoPerfil(imageURL);
+      }
+    }}
+    style={{ display: "none" }}
+  />
+
+  {/* Foto ou ícone da câmera */}
+  <button
+    onClick={() => fileInputRef.current.click()}
+    className="bg-gray-200 rounded-full w-24 h-24 flex items-center justify-center hover:bg-gray-300 transition overflow-hidden p-0"
+  >
+    {fotoPerfil ? (
+      <img
+        src={fotoPerfil}
+        alt="Foto de Perfil"
+        className="w-full h-full object-cover rounded-full"
+      />
+    ) : (
+      <img
+        src="/camera.svg"
+        alt="Camera Icon"
+        className="w-10 h-10 opacity-70"
+      />
+    )}
   </button>
 </div>
     </div>
@@ -59,9 +97,12 @@ const [lojista, setLojista] = useState({
   <button onClick={() => setIsModalOpen(true)} className="bg-[#003b5c] text-white text-base font-medium py-2 px-10 rounded-md hover:bg-[#005c91] transition w-fit">
     Atualizar informações
   </button>
-  <button className="bg-[#003b5c] text-white text-base font-medium py-2 px-10 rounded-md hover:bg-[#005c91] transition w-fit">
-    Sair
-  </button>
+ <button
+  className="bg-[var(--azulescuro)] text-white text-base font-medium py-2 px-6 rounded-md hover:bg-[#005c91] transition"
+  onClick={() => setLogoutModal(true)}
+>
+  Sair da conta
+</button>
 </div>
 
 <Modal
@@ -223,6 +264,43 @@ const [lojista, setLojista] = useState({
     </button>
   </div>
 </Modal>
+
+<Modal
+  isOpen={logoutModal}
+  onClose={() => setLogoutModal(false)}
+  width="max-w-lg"
+  className="bg-white rounded-lg p-10 border-4 border-[#005c91]"
+>
+  <h2 className="text-2xl font-bold text-[var(--azulescuro)] text-center mb-8">
+    Deseja sair da conta?
+  </h2>
+
+  <div className="flex justify-around mt-6">
+  <button
+  className="bg-[var(--azulescuro)] text-white px-6 py-2 rounded-md hover:bg-[#003b5c] transition"
+  onClick={() => {
+    // Limpa token
+    localStorage.removeItem("token");
+
+    // Fecha modal
+    setLogoutModal(false);
+
+    // Redireciona pra tela de login
+    router.push("/login");
+  }}
+>
+  Sim
+</button>
+
+    <button
+      className="bg-[var(--azulescuro)] text-white px-6 py-2 rounded-md hover:bg-[#003b5c] transition"
+      onClick={() => setLogoutModal(false)}
+    >
+      Não
+    </button>
+  </div>
+</Modal>
+
       </div>
       
       );
